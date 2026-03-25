@@ -72,7 +72,7 @@ func ObfuscateShellScript(script string, opt ObfuscateOption) *ObfuscateResult {
 	if opt.UseTempFile {
 		evalCodes = fmt.Sprintf(`trap "rm -f \$%s" EXIT;%s=$(mktemp) || exit 1; echo %s | base64 -d > "$%s";%s "$%s" "$@";`, tempFile, tempFile, b64Codes, tempFile, opt.Shell, tempFile)
 	} else {
-		evalCodes = fmt.Sprintf(`%s -c "$(base64 -d <<< "%s")" %s "$@"`, opt.Shell, b64Codes, opt.Shell)
+		evalCodes = fmt.Sprintf(`%s -c "$(printf %%s %s | base64 -d)" %s "$@"`, opt.Shell, b64Codes, opt.Shell)
 	}
 	// setting a maximum limit on the number of variables to prevent execution overflow
 	varCount := int(math.Ceil(float64(len(evalCodes)) / float64(opt.SliceLength)))
